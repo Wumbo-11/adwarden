@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         applicationId = "io.github.sylirre.adwarden"
-        minSdk = 30
+        minSdk = 28
         targetSdk = 36
         versionCode = 3
         versionName = "0.5.0"
@@ -72,7 +72,7 @@ kotlin {
 cargo {
     module = "../rust"
     libname = "adwarden_core"
-    targets = listOf("arm64", "arm", "x86_64", "x86")
+    targets = listOf("arm64", "arm")
     profile = "release"
     prebuiltToolchains = true
 }
