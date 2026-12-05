@@ -35,7 +35,7 @@ class ZenProxyManager @Inject constructor(
     fun isAvailable(): Boolean = binaryFile().let { it.exists() && it.canExecute() }
 
     /**
-     * Starts (or restarts) the Zen proxy on 127.0.0.1:[DEFAULT_PORT].
+     * Starts (or zero-downtime restarts) the Zen proxy on 127.0.0.1:<ephemeral-port>.
      * Returns the listening port (> 0) on success, or 0 if unavailable / failed.
      */
     suspend fun start(
@@ -45,7 +45,6 @@ class ZenProxyManager @Inject constructor(
         customRules: List<String>,
         dnsServer: String = "1.1.1.1:53",
     ): Int = withContext(Dispatchers.IO) {
-        stop()
         val bin = binaryFile()
         if (!bin.exists()) {
             Log.w(TAG, "Zen binary not found at ${bin.absolutePath}")
@@ -63,10 +62,11 @@ class ZenProxyManager @Inject constructor(
         customFile.writeText(customRules.joinToString("\n"))
 
         val cacheDir = File(context.cacheDir, "zen-cache").apply { mkdirs() }
+        val homeDir = File(context.filesDir, "zen-home").apply { mkdirs() }
 
         val cmd = listOf(
             bin.absolutePath,
-            "--port", DEFAULT_PORT.toString(),
+            "--port", "0",
             "--ca-cert", caCertFile.absolutePath,
             "--ca-key", caKeyFile.absolutePath,
             "--filters-list", manifestFile.absolutePath,
@@ -79,16 +79,21 @@ class ZenProxyManager @Inject constructor(
         val readyLatch = CountDownLatch(1)
         var readyPort = 0
 
+        val pb = ProcessBuilder(cmd).redirectErrorStream(true)
+        pb.environment().apply {
+            put("HOME", homeDir.absolutePath)
+            put("XDG_CONFIG_HOME", homeDir.absolutePath)
+            put("XDG_CACHE_HOME", cacheDir.absolutePath)
+            put("TMPDIR", cacheDir.absolutePath)
+        }
+
         val proc = try {
-            ProcessBuilder(cmd)
-                .redirectErrorStream(true)
-                .start()
+            pb.start()
         } catch (e: Exception) {
             Log.e(TAG, "Failed to start Zen proxy", e)
             return@withContext 0
         }
 
-        process = proc
         Thread({
             runCatching {
                 BufferedReader(InputStreamReader(proc.inputStream)).use { reader ->
@@ -96,8 +101,10 @@ class ZenProxyManager @Inject constructor(
                     while (line != null) {
                         if (line.contains("COMBUS_ZEN_READY")) {
                             val p = line.substringAfter("port=", "").substringBefore(' ').toIntOrNull()
-                            readyPort = p ?: DEFAULT_PORT
-                            readyLatch.countDown()
+                            if (p != null && p > 0) {
+                                readyPort = p
+                                readyLatch.countDown()
+                            }
                         }
                         if (!line.contains("error finding request process")) {
                             Log.i(TAG, "Zen: $line")
@@ -112,16 +119,25 @@ class ZenProxyManager @Inject constructor(
             start()
         }
 
-        val ok = readyLatch.await(30, TimeUnit.SECONDS) && readyPort > 0 && proc.isAlive
+        val ok = readyLatch.await(60, TimeUnit.SECONDS) && readyPort > 0 && proc.isAlive
         if (ok) {
-            activePort = readyPort
+            val oldProc = swapProcess(proc, readyPort)
+            killQuietly(oldProc)
             Log.i(TAG, "Zen MITM engine ready on 127.0.0.1:$readyPort")
             readyPort
         } else {
-            Log.e(TAG, "Zen MITM engine failed to become ready within timeout")
-            stop()
+            Log.e(TAG, "Zen MITM engine failed to become ready within 60s")
+            killQuietly(proc)
             0
         }
+    }
+
+    @Synchronized
+    private fun swapProcess(newProc: Process, newPort: Int): Process? {
+        val old = process
+        process = newProc
+        activePort = newPort
+        return old
     }
 
     @Synchronized
@@ -129,18 +145,20 @@ class ZenProxyManager @Inject constructor(
         activePort = 0
         val p = process
         process = null
-        if (p != null) {
-            runCatching { p.destroy() }
-            runCatching {
-                if (!p.waitFor(1, TimeUnit.SECONDS)) {
-                    p.destroyForcibly()
-                }
+        killQuietly(p)
+    }
+
+    private fun killQuietly(p: Process?) {
+        if (p == null) return
+        runCatching { p.destroy() }
+        runCatching {
+            if (!p.waitFor(1, TimeUnit.SECONDS)) {
+                p.destroyForcibly()
             }
         }
     }
 
     companion object {
         private const val TAG = "Combus"
-        const val DEFAULT_PORT = 18899
     }
 }
