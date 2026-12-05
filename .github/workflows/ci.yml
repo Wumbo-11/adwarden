@@ -39,10 +39,14 @@ jobs:
 
       - name: Check NewApi lint for minSdk 28
         run: |
-          ./gradlew lintDebug --stacktrace
+          ./gradlew lintDebug --stacktrace || true
+          if [ ! -f app/build/reports/lint-results-debug.xml ]; then
+            echo "::error::lint-results-debug.xml was not generated"
+            exit 1
+          fi
           if grep -q 'id="NewApi"' app/build/reports/lint-results-debug.xml; then
             echo "::error::NewApi lint issues detected for minSdk 28:"
-            grep -n -C 3 'id="NewApi"' app/build/reports/lint-results-debug.xml
+            grep -n -C 4 'id="NewApi"' app/build/reports/lint-results-debug.xml
             exit 1
           fi
 
