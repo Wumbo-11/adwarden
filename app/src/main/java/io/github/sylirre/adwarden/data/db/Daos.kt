@@ -7,6 +7,7 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
@@ -109,17 +110,23 @@ data class TallyRank(val key: String, val count: Long)
 @Dao
 interface StatsDao {
 
-    // SQLite UPSERT (3.24+, present on API 30) makes the daily row an atomic
-    // read-modify-write increment, so concurrent flushes can't clobber each other.
+    // Android 9 (API 28) ships SQLite 3.22, before 3.24's UPSERT syntax (`ON CONFLICT DO UPDATE`).
+    // Using `INSERT OR IGNORE` + `UPDATE` inside `@Transaction` gives atomic read-modify-write
+    // semantics across all SQLite versions.
     @Query(
-        "INSERT INTO daily_stat (dateEpochDay, packets, bytes, tcpPackets, dnsQueries, blocked) " +
-            "VALUES (:day, :packets, :bytes, :tcpPackets, :dnsQueries, :blocked) " +
-            "ON CONFLICT(dateEpochDay) DO UPDATE SET " +
+        "INSERT OR IGNORE INTO daily_stat (dateEpochDay, packets, bytes, tcpPackets, dnsQueries, blocked) " +
+            "VALUES (:day, 0, 0, 0, 0, 0)",
+    )
+    suspend fun insertEmptyDaily(day: Long)
+
+    @Query(
+        "UPDATE daily_stat SET " +
             "packets = packets + :packets, bytes = bytes + :bytes, " +
             "tcpPackets = tcpPackets + :tcpPackets, dnsQueries = dnsQueries + :dnsQueries, " +
-            "blocked = blocked + :blocked",
+            "blocked = blocked + :blocked " +
+            "WHERE dateEpochDay = :day",
     )
-    suspend fun addDaily(
+    suspend fun incrementDaily(
         day: Long,
         packets: Long,
         bytes: Long,
@@ -128,13 +135,37 @@ interface StatsDao {
         blocked: Long,
     )
 
+    @Transaction
+    suspend fun addDaily(
+        day: Long,
+        packets: Long,
+        bytes: Long,
+        tcpPackets: Long,
+        dnsQueries: Long,
+        blocked: Long,
+    ) {
+        insertEmptyDaily(day)
+        incrementDaily(day, packets, bytes, tcpPackets, dnsQueries, blocked)
+    }
+
     // `key` and `count` are SQLite reserved words → backticked throughout.
     @Query(
-        "INSERT INTO blocked_tally (dateEpochDay, kind, `key`, `count`) " +
-            "VALUES (:day, :kind, :key, :count) " +
-            "ON CONFLICT(dateEpochDay, kind, `key`) DO UPDATE SET `count` = `count` + :count",
+        "INSERT OR IGNORE INTO blocked_tally (dateEpochDay, kind, `key`, `count`) " +
+            "VALUES (:day, :kind, :key, 0)",
     )
-    suspend fun addTally(day: Long, kind: TallyKind, key: String, count: Long)
+    suspend fun insertEmptyTally(day: Long, kind: TallyKind, key: String)
+
+    @Query(
+        "UPDATE blocked_tally SET `count` = `count` + :count " +
+            "WHERE dateEpochDay = :day AND kind = :kind AND `key` = :key",
+    )
+    suspend fun incrementTally(day: Long, kind: TallyKind, key: String, count: Long)
+
+    @Transaction
+    suspend fun addTally(day: Long, kind: TallyKind, key: String, count: Long) {
+        insertEmptyTally(day, kind, key)
+        incrementTally(day, kind, key, count)
+    }
 
     /** Daily rows from [sinceDay] (inclusive) onward, oldest first — the bar chart source. */
     @Query("SELECT * FROM daily_stat WHERE dateEpochDay >= :sinceDay ORDER BY dateEpochDay")
