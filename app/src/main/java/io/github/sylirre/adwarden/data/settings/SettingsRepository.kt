@@ -19,7 +19,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /** How the app resolves light/dark, independent of the Material You palette. */
-enum class ThemeMode { SYSTEM, LIGHT, DARK }
+enum class ThemeMode { SYSTEM, LIGHT, DARK, PURE_BLACK }
 
 /**
  * Upstream proxy protocol (P5). Serialized to the native config JSON as the

@@ -29,8 +29,8 @@ class CaRepository @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
     private val dir: File get() = File(context.filesDir, "ca")
-    private val certFile: File get() = File(dir, "root_cert.pem")
-    private val keyFile: File get() = File(dir, "root_key.pem")
+    val certFile: File get() = File(dir, "root_cert.pem")
+    val keyFile: File get() = File(dir, "root_key.pem")
 
     /** True once a CA has been generated and persisted. */
     fun exists(): Boolean = certFile.exists() && keyFile.exists()

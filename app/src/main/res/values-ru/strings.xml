@@ -3,8 +3,8 @@
      any key absent here falls back to res/values/strings.xml (English). -->
 <resources>
     <string name="vpn_channel_name">Статус защиты</string>
-    <string name="vpn_channel_desc">Показывает, фильтрует ли Adwarden трафик.</string>
-    <string name="vpn_notification_title">Adwarden активен</string>
+    <string name="vpn_channel_desc">Показывает, фильтрует ли Combus трафик.</string>
+    <string name="vpn_notification_title">Combus активен</string>
     <string name="vpn_notification_text">Фильтрация и обработка трафика на устройстве</string>
 
     <string name="tile_subtitle_on">Защищено</string>
@@ -119,9 +119,9 @@
     <string name="settings_encrypted_dns_filter">Фильтр</string>
     <string name="settings_encrypted_dns_off_sub">Собственный DoT/DoH приложений не трогаем — не фильтруем и не отправляем через вышестоящий сервер ниже.</string>
     <string name="settings_encrypted_dns_block_sub">Запрещать DoT/DoH, чтобы запросы шли открытым текстом — фильтруются, затем отправляются на вышестоящий сервер ниже.</string>
-    <string name="settings_encrypted_dns_filter_sub">Расшифровывать DoT/DoH и применять список блокировки к запросам внутри; разрешённые всё равно идут к собственному резолверу приложения, а не на вышестоящий сервер ниже. Нужен установленный ЦС Adwarden; потоки, которые не удаётся расшифровать (приложения с пиннингом, Private DNS strict, QUIC), блокируются.</string>
+    <string name="settings_encrypted_dns_filter_sub">Расшифровывать DoT/DoH и применять список блокировки к запросам внутри; разрешённые всё равно идут к собственному резолверу приложения, а не на вышестоящий сервер ниже. Нужен установленный ЦС Combus; потоки, которые не удаётся расшифровать (приложения с пиннингом, Private DNS strict, QUIC), блокируются.</string>
     <string name="settings_dns_upstream">Вышестоящий DNS-сервер</string>
-    <string name="settings_dns_upstream_hint">Куда Adwarden перенаправляет разрешённые незашифрованные запросы, которые ему отправляют приложения. Plain отправляет незашифрованные запросы на IP (пусто — сервер по умолчанию 1.1.1.1); DoT и DoH шифруют запросы к резолверу по имени — выберите готовый вариант или укажите свой. Неверно настроенный или недоступный шифрованный резолвер блокирует DNS, а не переходит на незашифрованный.</string>
+    <string name="settings_dns_upstream_hint">Куда Combus перенаправляет разрешённые незашифрованные запросы, которые ему отправляют приложения. Plain отправляет незашифрованные запросы на IP (пусто — сервер по умолчанию 1.1.1.1); DoT и DoH шифруют запросы к резолверу по имени — выберите готовый вариант или укажите свой. Неверно настроенный или недоступный шифрованный резолвер блокирует DNS, а не переходит на незашифрованный.</string>
     <string name="settings_dns_server">DNS-сервер</string>
     <string name="settings_dns_port">Порт</string>
     <string name="settings_dns_transport_plain">Plain</string>
@@ -133,13 +133,13 @@
     <string name="settings_dns_apply">Применить</string>
     <string name="settings_dns_reset">Сбросить</string>
     <string name="settings_dns_coverage">На какие приложения влияет</string>
-    <string name="settings_dns_coverage_body">Вышестоящий сервер и список блокировки применяются только к запросам, которые приложения отправляют Adwarden открытым текстом. Приложения со своим DoT/DoH обходят и то, и другое — выберите «Блок», чтобы заставить их перейти на открытый текст. «Фильтр» всё равно проверяет их DNS по списку блокировки, но разрешённые запросы идут к собственному резолверу приложения, а не на вышестоящий сервер.</string>
+    <string name="settings_dns_coverage_body">Вышестоящий сервер и список блокировки применяются только к запросам, которые приложения отправляют Combus открытым текстом. Приложения со своим DoT/DoH обходят и то, и другое — выберите «Блок», чтобы заставить их перейти на открытый текст. «Фильтр» всё равно проверяет их DNS по списку блокировки, но разрешённые запросы идут к собственному резолверу приложения, а не на вышестоящий сервер.</string>
     <string name="settings_limitation">Ограничение</string>
-    <string name="settings_limitation_body">Для фильтрации зашифрованного DNS нужен ЦС Adwarden. Private DNS в строгом режиме проверяет системные сертификаты и не расшифровывается, поэтому блокируется, а не фильтруется.</string>
+    <string name="settings_limitation_body">Для фильтрации зашифрованного DNS нужен ЦС Combus. Private DNS в строгом режиме проверяет системные сертификаты и не расшифровывается, поэтому блокируется, а не фильтруется.</string>
     <string name="settings_https_inspection">Анализ HTTPS</string>
     <string name="settings_enable_https">Включить анализ HTTPS</string>
     <string name="settings_enable_https_sub">Главный переключатель. Выберите приложения на вкладке «Приложения»; без этого ничего не перехватывается. Сначала установите CA. Применяется при следующем соединении.</string>
-    <string name="settings_install_ca">Установить CA Adwarden</string>
+    <string name="settings_install_ca">Установить CA Combus</string>
     <string name="settings_install_ca_sub">Доверьте корневому сертификату, чтобы работала расшифровка.</string>
     <string name="settings_nonroot_limits">Ограничения без root</string>
     <string name="settings_nonroot_limits_body">Без root Android позволяет расшифровывать только приложения, доверяющие пользовательским сертификатам (например, Chrome). Блокировка, журнал и PCAP работают для всех приложений.</string>
@@ -149,7 +149,7 @@
     <string name="settings_run_scriptlets">Запускать скриптлеты</string>
     <string name="settings_run_scriptlets_sub">Для опытных: внедряет JavaScript на страницы для обхода антиадблока и рекламных скриптов. Загружает пакет скриптлетов.</string>
     <string name="settings_cosmetic_requires">Требуется проверка</string>
-    <string name="settings_cosmetic_requires_body">Косметическая фильтрация работает только в приложениях с включённой проверкой HTTPS (и установленным ЦС Adwarden) — Chrome и Firefox. Другие приложения не затрагиваются.</string>
+    <string name="settings_cosmetic_requires_body">Косметическая фильтрация работает только в приложениях с включённой проверкой HTTPS (и установленным ЦС Combus) — Chrome и Firefox. Другие приложения не затрагиваются.</string>
     <string name="settings_proxy">Прокси</string>
     <string name="settings_proxy_type">Направлять трафик через прокси</string>
     <string name="settings_proxy_off">Выкл</string>
@@ -167,9 +167,9 @@
     <string name="settings_proxy_note_body">Разрешённые TCP-соединения направляются через прокси; если он недоступен, соединение блокируется, а не идёт в обход. Не-DNS UDP (например, QUIC) идёт через прокси SOCKS5 или отбрасывается для HTTP/HTTPS, чтобы приложения перешли на TCP. DNS зависит от переключателя выше, независимо от прокси. Изменение хоста, типа или порта переподключает VPN.</string>
     <string name="settings_system_integration">Интеграция с системой</string>
     <string name="settings_always_on">Постоянная VPN</string>
-    <string name="settings_always_on_sub">Откройте настройки VPN Android, чтобы Adwarden был всегда подключён и при желании блокировал трафик без VPN.</string>
+    <string name="settings_always_on_sub">Откройте настройки VPN Android, чтобы Combus был всегда подключён и при желании блокировал трафик без VPN.</string>
     <string name="settings_qs_tile">Плитка быстрых настроек</string>
-    <string name="settings_qs_tile_sub">Добавьте плитку Adwarden в панель быстрых настроек, чтобы включать защиту без открытия приложения.</string>
+    <string name="settings_qs_tile_sub">Добавьте плитку Combus в панель быстрых настроек, чтобы включать защиту без открытия приложения.</string>
     <string name="settings_about">О приложении</string>
     <string name="settings_about_version">Версия %1$s</string>
     <string name="settings_core_title">Ядро на устройстве</string>
@@ -189,14 +189,14 @@
     <string name="onb_feat_traffic_sub">Смотрите соединения в реальном времени и экспортируйте PCAP.</string>
     <string name="onb_continue">Далее</string>
     <string name="onb_vpn_title">Разрешите приватную VPN</string>
-    <string name="onb_vpn_body">Adwarden фильтрует и анализирует трафик через локальную VPN на устройстве. Нет удалённого сервера — туннель не покидает телефон. Android покажет разовый запрос согласия.</string>
+    <string name="onb_vpn_body">Combus фильтрует и анализирует трафик через локальную VPN на устройстве. Нет удалённого сервера — туннель не покидает телефон. Android покажет разовый запрос согласия.</string>
     <string name="onb_vpn_cta">Разрешить VPN</string>
     <string name="onb_notif_title">Показывать уведомление о статусе</string>
-    <string name="onb_notif_body">Во время работы защиты Android держит постоянное уведомление, чтобы вы знали, что Adwarden активен. Разрешите его, чтобы индикатор был виден.</string>
+    <string name="onb_notif_body">Во время работы защиты Android держит постоянное уведомление, чтобы вы знали, что Combus активен. Разрешите его, чтобы индикатор был виден.</string>
     <string name="onb_notif_cta">Разрешить уведомления</string>
     <string name="onb_done_title">Всё готово</string>
-    <string name="onb_done_body">Включайте защиту на главном экране, когда захотите. Чтобы позже расшифровывать HTTPS, установите CA Adwarden — это опционально и выключено по умолчанию.</string>
-    <string name="onb_install_ca">Установить CA Adwarden</string>
-    <string name="onb_start">Начать пользоваться Adwarden</string>
+    <string name="onb_done_body">Включайте защиту на главном экране, когда захотите. Чтобы позже расшифровывать HTTPS, установите CA Combus — это опционально и выключено по умолчанию.</string>
+    <string name="onb_install_ca">Установить CA Combus</string>
+    <string name="onb_start">Начать пользоваться Combus</string>
     <string name="onb_skip">Пропустить</string>
 </resources>

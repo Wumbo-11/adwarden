@@ -133,6 +133,7 @@ func main() {
 	caCert := flag.String("ca-cert", "", "path to CA cert PEM")
 	caKey := flag.String("ca-key", "", "path to CA key PEM")
 	filtersDir := flag.String("filters-dir", "", "directory containing .txt filter lists")
+	filtersList := flag.String("filters-list", "", "optional file listing enabled filter .txt paths (one per line)")
 	customRules := flag.String("custom-rules", "", "optional path to custom rules file")
 	cacheDir := flag.String("cache-dir", "", "cache dir for filter list store")
 	dnsAddr := flag.String("dns", "1.1.1.1:53", "upstream DNS server ip:port")
@@ -178,30 +179,41 @@ func main() {
 	}
 
 	loaded := 0
-	if *filtersDir != "" {
+	var paths []string
+	if *filtersList != "" {
+		if raw, err := os.ReadFile(*filtersList); err == nil {
+			for _, line := range strings.Split(string(raw), "\n") {
+				p := strings.TrimSpace(line)
+				if p != "" {
+					paths = append(paths, p)
+				}
+			}
+		}
+	} else if *filtersDir != "" {
 		entries, err := os.ReadDir(*filtersDir)
 		if err != nil {
 			log.Printf("warn: read filters-dir %s: %v", *filtersDir, err)
 		} else {
 			sort.Slice(entries, func(i, j int) bool { return entries[i].Name() < entries[j].Name() })
 			for _, e := range entries {
-				if e.IsDir() || !strings.HasSuffix(strings.ToLower(e.Name()), ".txt") {
-					continue
+				if !e.IsDir() && strings.HasSuffix(strings.ToLower(e.Name()), ".txt") {
+					paths = append(paths, filepath.Join(*filtersDir, e.Name()))
 				}
-				p := filepath.Join(*filtersDir, e.Name())
-				f, err := os.Open(p)
-				if err != nil {
-					log.Printf("warn: open %s: %v", p, err)
-					continue
-				}
-				if err := flt.AddReader(f, e.Name(), true); err != nil {
-					log.Printf("warn: parse %s: %v", e.Name(), err)
-				} else {
-					loaded++
-				}
-				_ = f.Close()
 			}
 		}
+	}
+	for _, p := range paths {
+		f, err := os.Open(p)
+		if err != nil {
+			log.Printf("warn: open %s: %v", p, err)
+			continue
+		}
+		if err := flt.AddReader(f, filepath.Base(p), true); err != nil {
+			log.Printf("warn: parse %s: %v", filepath.Base(p), err)
+		} else {
+			loaded++
+		}
+		_ = f.Close()
 	}
 	if *customRules != "" {
 		if f, err := os.Open(*customRules); err == nil {

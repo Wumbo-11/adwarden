@@ -277,6 +277,7 @@ private fun ThemeModePicker(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) 
                     ThemeMode.SYSTEM -> stringResource(R.string.settings_theme_system)
                     ThemeMode.LIGHT -> stringResource(R.string.settings_theme_light)
                     ThemeMode.DARK -> stringResource(R.string.settings_theme_dark)
+                    ThemeMode.PURE_BLACK -> stringResource(R.string.settings_theme_pure_black)
                 }
                 val chosen = mode == selected
                 Box(

@@ -71,6 +71,12 @@ class FilterRepository @Inject constructor(
 
     fun listFile(id: String): File = File(listDir, "$id.txt")
 
+    suspend fun enabledListFiles(): List<File> =
+        filterDao.subscriptionsOnce()
+            .filter { it.enabled }
+            .map { listFile(it.id) }
+            .filter { it.exists() }
+
     fun hasCompiledEngine(): Boolean = engineCacheFile.exists()
 
     /** True when the engine cache is missing OR an enabled subscription hasn't been downloaded yet. */

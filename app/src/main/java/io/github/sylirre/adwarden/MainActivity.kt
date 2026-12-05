@@ -63,8 +63,9 @@ class MainActivity : ComponentActivity() {
             val darkTheme = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
+                ThemeMode.DARK, ThemeMode.PURE_BLACK -> true
             }
+            val pureBlack = themeMode == ThemeMode.PURE_BLACK
             val windowSizeClass = calculateWindowSizeClass(this)
 
             // Re-apply edge-to-edge whenever the resolved theme flips so the
@@ -81,7 +82,7 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
 
-            AdwardenTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
+            AdwardenTheme(darkTheme = darkTheme, pureBlack = pureBlack, dynamicColor = dynamicColor) {
                 AdwardenRoot(
                     viewModel = viewModel,
                     onToggleProtection = ::toggleProtection,

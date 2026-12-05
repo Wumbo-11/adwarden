@@ -89,6 +89,7 @@ class AdwardenVpnService : VpnService() {
     @Inject lateinit var liveLog: LiveLogState
     // Injected so protection-stop can clear a dangling capture latch (P3-4).
     @Inject lateinit var pcap: PcapSessionManager
+    @Inject lateinit var zenProxy: ZenProxyManager
 
     @Volatile private var running = false
     private var nativeHandle: Long = 0L
@@ -389,17 +390,39 @@ class AdwardenVpnService : VpnService() {
                 }
         }
 
-        // TLS interception (CA + Rustls MITM context) is wired at nativeStart(),
-        // so toggling it while the VPN is active re-establishes the tunnel cleanly.
+        // TLS interception is powered by the embedded Zen MITM engine (HTTP/2,
+        // Brotli/Gzip, URL-path blocking, Cosmetic :has(), Scriptlets). Starting
+        // Zen asynchronously keeps VPN startup instant and ANR-free.
         scope.launch {
             settings.settings
                 .map { it.interceptTls }
                 .distinctUntilChanged()
-                .drop(1)
-                .collect {
-                    if (running) {
-                        v6Mutex.withLock {
-                            if (running) reestablishTunnel(tunnelHasV6)
+                .collect { enabled ->
+                    if (!running) return@collect
+                    if (enabled && zenProxy.isAvailable()) {
+                        val s = settings.settings.first()
+                        if (s.proxyKind == ProxyKind.NONE) {
+                            ca.ensureCa()
+                            val port = zenProxy.start(
+                                caCertFile = ca.certFile,
+                                caKeyFile = ca.keyFile,
+                                enabledListFiles = filters.enabledListFiles(),
+                                customRules = filters.enabledCustomRules(),
+                                dnsServer = s.dnsServer.ifBlank { "1.1.1.1" } + ":${s.dnsPort.takeIf { it in 1..65535 } ?: 53}",
+                            )
+                            if (port > 0 && running) {
+                                v6Mutex.withLock {
+                                    if (running) reestablishTunnel(tunnelHasV6)
+                                }
+                            }
+                        }
+                    } else {
+                        val wasRunning = zenProxy.isRunning
+                        zenProxy.stop()
+                        if (wasRunning && running) {
+                            v6Mutex.withLock {
+                                if (running) reestablishTunnel(tunnelHasV6)
+                            }
                         }
                     }
                 }
@@ -425,6 +448,22 @@ class AdwardenVpnService : VpnService() {
                         NativeCore.nativeUpdateFilter(
                             handle, filters.engineCacheFile.absolutePath, filters.scriptletPackPath(),
                         )
+                    }
+                    val s = settings.settings.first()
+                    if (running && s.interceptTls && s.proxyKind == ProxyKind.NONE && zenProxy.isAvailable()) {
+                        ca.ensureCa()
+                        val port = zenProxy.start(
+                            caCertFile = ca.certFile,
+                            caKeyFile = ca.keyFile,
+                            enabledListFiles = filters.enabledListFiles(),
+                            customRules = filters.enabledCustomRules(),
+                            dnsServer = s.dnsServer.ifBlank { "1.1.1.1" } + ":${s.dnsPort.takeIf { it in 1..65535 } ?: 53}",
+                        )
+                        if (port > 0 && running) {
+                            v6Mutex.withLock {
+                                if (running) reestablishTunnel(tunnelHasV6)
+                            }
+                        }
                     }
                 }
         }
@@ -599,23 +638,32 @@ class AdwardenVpnService : VpnService() {
             put("cosmetic_element_hiding", cfg.hiding)
             put("cosmetic_scriptlets", cfg.scriptlets)
             put("proxy_dns_over_tcp", cfg.proxyDnsOverTcp)
-            cfg.material?.let {
-                put("intercept_tls", true)
-                put("ca_cert_pem", it.certPem)
-                put("ca_key_pem", it.keyPem)
-            }
-            // Upstream proxy (P5): only the *active* type's endpoint is sent. A
-            // start-time setting; the native side resolves a hostname `host` (our
-            // process bypasses the tunnel), so we pass it as-is.
-            val p = cfg.proxy
-            if (cfg.proxyKind != ProxyKind.NONE && p != null && p.host.isNotBlank() && p.port in 1..65535) {
+            val useZen = cfg.requested && cfg.proxyKind == ProxyKind.NONE && zenProxy.isRunning
+            if (useZen) {
                 put("proxy", JSONObject().apply {
-                    put("kind", cfg.proxyKind.name.lowercase())
-                    put("host", p.host)
-                    put("port", p.port)
-                    if (p.username.isNotEmpty()) put("username", p.username)
-                    if (p.password.isNotEmpty()) put("password", p.password)
+                    put("kind", "http")
+                    put("host", "127.0.0.1")
+                    put("port", zenProxy.activePort)
                 })
+            } else {
+                cfg.material?.let {
+                    if (!zenProxy.isAvailable()) {
+                        put("intercept_tls", true)
+                        put("ca_cert_pem", it.certPem)
+                        put("ca_key_pem", it.keyPem)
+                    }
+                }
+                // Upstream proxy (P5): only the *active* type's endpoint is sent.
+                val p = cfg.proxy
+                if (cfg.proxyKind != ProxyKind.NONE && p != null && p.host.isNotBlank() && p.port in 1..65535) {
+                    put("proxy", JSONObject().apply {
+                        put("kind", cfg.proxyKind.name.lowercase())
+                        put("host", p.host)
+                        put("port", p.port)
+                        if (p.username.isNotEmpty()) put("username", p.username)
+                        if (p.password.isNotEmpty()) put("password", p.password)
+                    })
+                }
             }
         }.toString()
     }
@@ -651,6 +699,7 @@ class AdwardenVpnService : VpnService() {
         serviceScope?.cancel()
         serviceScope = null
         sessionHolder.clear()
+        zenProxy.stop()
         if (nativeHandle != 0L) {
             NativeCore.nativeStop(nativeHandle)
             nativeHandle = 0L

@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Adwarden</string>
+    <string name="app_name">Combus</string>
 
     <!-- Foreground service / notification -->
     <string name="vpn_channel_name">Protection status</string>
-    <string name="vpn_channel_desc">Shows whether Adwarden is actively filtering and inspecting traffic.</string>
-    <string name="vpn_notification_title">Adwarden is active</string>
+    <string name="vpn_channel_desc">Shows whether Combus is actively filtering and inspecting traffic.</string>
+    <string name="vpn_notification_title">Combus is active</string>
     <string name="vpn_notification_text">Filtering and forwarding on-device traffic</string>
     <string name="filter_sync_notification_title">Updating filter lists</string>
 
     <!-- Quick Settings tile (P3-5) -->
-    <string name="tile_label">Adwarden</string>
+    <string name="tile_label">Combus</string>
     <string name="tile_subtitle_on">Protected</string>
     <string name="tile_subtitle_off">Off</string>
 
@@ -127,6 +127,7 @@
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_pure_black">Black</string>
     <string name="settings_material_you">Material You colors</string>
     <string name="settings_material_you_sub">Match the system wallpaper palette (Android 12+)</string>
     <string name="settings_dns_filtering">DNS filtering</string>
@@ -136,9 +137,9 @@
     <string name="settings_encrypted_dns_filter">Filter</string>
     <string name="settings_encrypted_dns_off_sub">Apps\' own DoT/DoH is left untouched — not filtered, and not routed through the upstream server below.</string>
     <string name="settings_encrypted_dns_block_sub">Deny DoT/DoH so queries fall back to plaintext — filtered, then sent to the upstream server below.</string>
-    <string name="settings_encrypted_dns_filter_sub">Decrypt DoT/DoH and apply the blocklist to the queries inside; allowed ones still go to the app\'s own resolver, not the upstream server below. Needs the Adwarden CA installed; flows we can\'t decrypt (pinned apps, Private DNS strict, QUIC) are blocked instead.</string>
+    <string name="settings_encrypted_dns_filter_sub">Decrypt DoT/DoH and apply the blocklist to the queries inside; allowed ones still go to the app\'s own resolver, not the upstream server below. Needs the Combus CA installed; flows we can\'t decrypt (pinned apps, Private DNS strict, QUIC) are blocked instead.</string>
     <string name="settings_dns_upstream">Upstream DNS server</string>
-    <string name="settings_dns_upstream_hint">Where Adwarden forwards the allowed plaintext queries apps send it. Plain sends cleartext to an IP (blank = the default 1.1.1.1); DoT and DoH encrypt lookups to a named resolver — pick a preset or enter your own. A misconfigured or unreachable encrypted resolver blocks DNS rather than falling back to cleartext.</string>
+    <string name="settings_dns_upstream_hint">Where Combus forwards the allowed plaintext queries apps send it. Plain sends cleartext to an IP (blank = the default 1.1.1.1); DoT and DoH encrypt lookups to a named resolver — pick a preset or enter your own. A misconfigured or unreachable encrypted resolver blocks DNS rather than falling back to cleartext.</string>
     <string name="settings_dns_server">DNS server</string>
     <string name="settings_dns_port">Port</string>
     <string name="settings_dns_transport_plain">Plain</string>
@@ -150,13 +151,13 @@
     <string name="settings_dns_apply">Apply</string>
     <string name="settings_dns_reset">Reset to default</string>
     <string name="settings_dns_coverage">Which apps this covers</string>
-    <string name="settings_dns_coverage_body">The upstream server and blocklist only apply to the queries apps send Adwarden in plaintext. Apps that use their own DoT/DoH bypass both — set Encrypted DNS to Block to force them onto plaintext. Filter still blocklist-checks their DNS, but forwards allowed queries to the app\'s own resolver, not the upstream server.</string>
+    <string name="settings_dns_coverage_body">The upstream server and blocklist only apply to the queries apps send Combus in plaintext. Apps that use their own DoT/DoH bypass both — set Encrypted DNS to Block to force them onto plaintext. Filter still blocklist-checks their DNS, but forwards allowed queries to the app\'s own resolver, not the upstream server.</string>
     <string name="settings_limitation">Limitation</string>
-    <string name="settings_limitation_body">Filtering encrypted DNS requires the Adwarden CA. Android Private DNS in strict mode validates the system trust store and can\'t be decrypted, so it is blocked rather than filtered.</string>
+    <string name="settings_limitation_body">Filtering encrypted DNS requires the Combus CA. Android Private DNS in strict mode validates the system trust store and can\'t be decrypted, so it is blocked rather than filtered.</string>
     <string name="settings_https_inspection">HTTPS inspection</string>
     <string name="settings_enable_https">Enable HTTPS inspection</string>
     <string name="settings_enable_https_sub">Master switch. Choose which apps to inspect on the Apps tab; nothing is intercepted until you do. Install the CA first. Applies on next connection.</string>
-    <string name="settings_install_ca">Install Adwarden CA</string>
+    <string name="settings_install_ca">Install Combus CA</string>
     <string name="settings_install_ca_sub">Trust the root certificate so decryption can work.</string>
     <string name="settings_nonroot_limits">Non-root limits</string>
     <string name="settings_nonroot_limits_body">Without root, Android only lets us decrypt apps that trust user certificates (e.g. Chrome). Blocking, logging and PCAP still work for every app.</string>
@@ -166,7 +167,7 @@
     <string name="settings_run_scriptlets">Run scriptlets</string>
     <string name="settings_run_scriptlets_sub">Advanced: injects JavaScript into pages to defuse anti-adblock and ad scripts. Downloads a scriptlet pack.</string>
     <string name="settings_cosmetic_requires">Requires inspection</string>
-    <string name="settings_cosmetic_requires_body">Cosmetic filtering only works on apps you\'ve enabled HTTPS inspection for (with the Adwarden CA installed) — Chrome and Firefox. It never touches other apps.</string>
+    <string name="settings_cosmetic_requires_body">Cosmetic filtering only works on apps you\'ve enabled HTTPS inspection for (with the Combus CA installed) — Chrome and Firefox. It never touches other apps.</string>
     <string name="settings_proxy">Proxy</string>
     <string name="settings_proxy_type">Forward traffic through a proxy</string>
     <string name="settings_proxy_off">Off</string>
@@ -184,9 +185,9 @@
     <string name="settings_proxy_note_body">Allowed TCP connections are sent through the proxy; if it can\'t be reached, the connection is blocked rather than leaking around it. Non-DNS UDP (e.g. QUIC) goes through a SOCKS5 proxy, or is dropped for an HTTP/HTTPS proxy so apps fall back to TCP. DNS follows the switch above, independent of the proxy. Changing the host/type/port reconnects the VPN.</string>
     <string name="settings_system_integration">System integration</string>
     <string name="settings_always_on">Always-on VPN</string>
-    <string name="settings_always_on_sub">Open Android\'s VPN settings to keep Adwarden always connected, and optionally block traffic while it\'s off (lockdown).</string>
+    <string name="settings_always_on_sub">Open Android\'s VPN settings to keep Combus always connected, and optionally block traffic while it\'s off (lockdown).</string>
     <string name="settings_qs_tile">Quick Settings tile</string>
-    <string name="settings_qs_tile_sub">Add the Adwarden tile from the Quick Settings edit panel to toggle protection without opening the app.</string>
+    <string name="settings_qs_tile_sub">Add the Combus tile from the Quick Settings edit panel to toggle protection without opening the app.</string>
     <string name="settings_about">About</string>
     <string name="settings_about_version">Version %1$s</string>
     <string name="settings_core_title">On-device core</string>
@@ -198,7 +199,7 @@
     <string name="ca_preparing">Preparing certificate…</string>
     <string name="ca_install_cert">Install certificate</string>
     <string name="ca_export_pem">Export .pem</string>
-    <string name="ca_steps_34">1. Tap Install certificate below.\n2. The system will ask what to install — choose \"CA certificate\".\n3. Confirm the security warning to trust the Adwarden CA.\nIf the picker doesn\'t appear, use Export .pem, then Settings ▸ Security &amp; privacy ▸ More security ▸ Encryption &amp; credentials ▸ Install a certificate ▸ CA certificate, and pick the exported file.</string>
+    <string name="ca_steps_34">1. Tap Install certificate below.\n2. The system will ask what to install — choose \"CA certificate\".\n3. Confirm the security warning to trust the Combus CA.\nIf the picker doesn\'t appear, use Export .pem, then Settings ▸ Security &amp; privacy ▸ More security ▸ Encryption &amp; credentials ▸ Install a certificate ▸ CA certificate, and pick the exported file.</string>
     <string name="ca_steps_30">1. Tap Install certificate below and choose \"CA certificate\".\n2. Confirm the security warning.\nOtherwise Export .pem and install it via Settings ▸ Security ▸ Encryption &amp; credentials ▸ Install a certificate ▸ CA certificate.</string>
     <string name="ca_steps_legacy">Tap Install certificate and choose \"CA certificate\", or Export .pem and install it from Settings ▸ Security ▸ Install from storage.</string>
 
@@ -212,14 +213,14 @@
     <string name="onb_feat_traffic_sub">Watch connections in real time and export PCAP for analysis.</string>
     <string name="onb_continue">Continue</string>
     <string name="onb_vpn_title">Allow the private VPN</string>
-    <string name="onb_vpn_body">Adwarden filters and inspects traffic through a local, on-device VPN. There is no remote server — the tunnel never leaves your phone. Android shows a one-time consent prompt for this.</string>
+    <string name="onb_vpn_body">Combus filters and inspects traffic through a local, on-device VPN. There is no remote server — the tunnel never leaves your phone. Android shows a one-time consent prompt for this.</string>
     <string name="onb_vpn_cta">Grant VPN access</string>
     <string name="onb_notif_title">Show a status notification</string>
-    <string name="onb_notif_body">While protection runs, Android keeps a permanent notification so you always know Adwarden is active. Allow it to keep that indicator visible.</string>
+    <string name="onb_notif_body">While protection runs, Android keeps a permanent notification so you always know Combus is active. Allow it to keep that indicator visible.</string>
     <string name="onb_notif_cta">Allow notifications</string>
     <string name="onb_done_title">You\'re all set</string>
-    <string name="onb_done_body">Turn on protection from the dashboard whenever you\'re ready. To decrypt HTTPS for inspection later, install the Adwarden CA — it\'s optional and off by default.</string>
-    <string name="onb_install_ca">Install Adwarden CA</string>
-    <string name="onb_start">Start using Adwarden</string>
+    <string name="onb_done_body">Turn on protection from the dashboard whenever you\'re ready. To decrypt HTTPS for inspection later, install the Combus CA — it\'s optional and off by default.</string>
+    <string name="onb_install_ca">Install Combus CA</string>
+    <string name="onb_start">Start using Combus</string>
     <string name="onb_skip">Skip for now</string>
 </resources>

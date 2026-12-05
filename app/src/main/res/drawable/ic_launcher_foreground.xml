@@ -3,14 +3,17 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Shield centered within the adaptive-icon safe zone -->
+    <!-- Combus: Luxury pixelated line-shield centered on a 4dp pixel grid (safe zone 28..80) -->
+    <!-- Outer crisp white pixelated shield outline -->
     <path
-        android:pathData="M54,28 C60,33 68,35 74,35 C74,52 70,68 54,80 C38,68 34,52 34,35 C40,35 48,33 54,28 Z"
-        android:fillColor="#5B8CFF" />
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,26h8v4h-8z M42,30h8v4h-8z M58,30h8v4h-8z M34,34h8v4h-8z M66,34h8v4h-8z M30,38h4v16h-4z M74,38h4v16h-4z M34,54h4v8h-4z M70,54h4v8h-4z M38,62h4v6h-4z M66,62h4v6h-4z M42,68h4v4h-4z M62,68h4v4h-4z M46,72h4v4h-4z M58,72h4v4h-4z M50,76h8v4h-8z" />
+    <!-- Subtle inner metallic-silver pixel bevel line -->
     <path
-        android:pathData="M54,36 C58,39 63,41 67,41 C67,53 64,64 54,72 C44,64 41,53 41,41 C45,41 50,39 54,36 Z"
-        android:fillColor="#0E1226" />
+        android:fillColor="#8C96A8"
+        android:pathData="M50,34h8v4h-8z M42,38h8v4h-8z M58,38h8v4h-8z M38,42h4v12h-4z M66,42h4v12h-4z M42,54h4v8h-4z M62,54h4v8h-4z M46,62h4v4h-4z M58,62h4v4h-4z M50,66h8v4h-8z" />
+    <!-- Minimal centered pixel-diamond core emblem -->
     <path
-        android:pathData="M47.5,52 l4.5,4.5 l9,-9 l3,3 l-12,12 l-7.5,-7.5 z"
-        android:fillColor="#5B8CFF" />
+        android:fillColor="#FFFFFF"
+        android:pathData="M52,46h4v4h-4z M48,50h4v4h-4z M56,50h4v4h-4z M52,54h4v4h-4z" />
 </vector>
