@@ -1,0 +1,44 @@
+name: Build Zen Engine
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-zen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          path: repo
+
+      - name: Checkout irbis-sh/zen-desktop
+        uses: actions/checkout@v4
+        with:
+          repository: irbis-sh/zen-desktop
+          fetch-depth: 1
+          path: zen
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: zen/go.mod
+
+      - name: Build static ARM64 & ARMv7 libcombus_zen.so
+        env:
+          CGO_ENABLED: "0"
+          GOTOOLCHAIN: auto
+        run: |
+          mkdir -p zen/cmd/combus-zen out/arm64-v8a out/armeabi-v7a
+          cp repo/zen-proxy/main.go zen/cmd/combus-zen/main.go
+          cd zen
+          GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../out/arm64-v8a/libcombus_zen.so ./cmd/combus-zen
+          GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -ldflags="-s -w" -o ../out/armeabi-v7a/libcombus_zen.so ./cmd/combus-zen
+          ls -lh ../out/arm64-v8a/libcombus_zen.so ../out/armeabi-v7a/libcombus_zen.so
+
+      - name: Upload Zen engine binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: combus-zen-binaries
+          path: out/
+          retention-days: 14
