@@ -389,6 +389,22 @@ class AdwardenVpnService : VpnService() {
                 }
         }
 
+        // TLS interception (CA + Rustls MITM context) is wired at nativeStart(),
+        // so toggling it while the VPN is active re-establishes the tunnel cleanly.
+        scope.launch {
+            settings.settings
+                .map { it.interceptTls }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect {
+                    if (running) {
+                        v6Mutex.withLock {
+                            if (running) reestablishTunnel(tunnelHasV6)
+                        }
+                    }
+                }
+        }
+
         // Load any existing engine cache immediately, reload on recompile, and
         // kick off a sync (download-if-missing) so blocking is available.
         if (filters.hasCompiledEngine()) {
@@ -396,7 +412,10 @@ class AdwardenVpnService : VpnService() {
                 nativeHandle, filters.engineCacheFile.absolutePath, filters.scriptletPackPath(),
             )
         }
-        filters.scheduleSync(expedited = !filters.hasCompiledEngine())
+        scope.launch {
+            filters.ensureSeeded()
+            filters.scheduleSync(expedited = filters.needsSync())
+        }
         scope.launch {
             filters.engineVersion
                 .drop(1)

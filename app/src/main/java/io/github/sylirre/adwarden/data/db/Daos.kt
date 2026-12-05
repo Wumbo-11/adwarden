@@ -6,6 +6,7 @@ package io.github.sylirre.adwarden.data.db
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
@@ -28,6 +29,12 @@ interface FilterDao {
 
     @Upsert
     suspend fun upsertSubscriptions(subscriptions: List<FilterSubscription>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertSubscriptionsIgnore(subscriptions: List<FilterSubscription>)
+
+    @Query("DELETE FROM filter_subscription WHERE id = :id")
+    suspend fun deleteSubscription(id: String)
 
     @Query("UPDATE filter_subscription SET enabled = :enabled WHERE id = :id")
     suspend fun setEnabled(id: String, enabled: Boolean)

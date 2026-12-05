@@ -107,9 +107,16 @@
     </plurals>
     <string name="filters_rules_hint">Network-level rules apply on the VPN. Cosmetic and scriptlet rules need a browser and are ignored.</string>
     <string name="filters_subscriptions">Subscriptions</string>
+    <string name="filters_add_sub_hint">Add your own filter list URL (.txt or hosts), e.g.\nhttps://raw.githubusercontent.com/…/abpindo.txt</string>
+    <string name="filters_add_sub_placeholder">https://…/filter.txt</string>
+    <string name="filters_add_sub_invalid">Enter a valid http:// or https:// filter list URL</string>
+    <string name="filters_add_sub">Add subscription</string>
+    <string name="filters_delete_sub">Delete subscription</string>
     <string name="filters_custom_rules">Custom rules</string>
+    <string name="filters_custom_rules_hint">Single manual rules (not list URLs):\n• ||ads.example.com^ — block domain\n• @@||site.com^ — allow (whitelist)\n• site.com##.banner — hide element</string>
+    <string name="filters_custom_rule_is_url">That looks like a list URL — paste it under Subscriptions above instead.</string>
     <string name="filters_sub_meta">%1$s rules · %2$s</string>
-    <string name="filters_rule_placeholder">||domain.com^ or @@exception</string>
+    <string name="filters_rule_placeholder">||ads.example.com^</string>
     <string name="filters_add_rule">Add rule</string>
     <string name="filters_delete_rule">Delete rule</string>
 

@@ -34,13 +34,24 @@ class FiltersViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             repository.ensureSeeded()
-            // Download lists + compile the engine on first open if we have none.
-            repository.scheduleSync(expedited = !repository.hasCompiledEngine())
+            // Download lists + compile the engine if cache or any enabled list is missing.
+            repository.scheduleSync(expedited = repository.needsSync())
         }
     }
 
     fun setEnabled(id: String, enabled: Boolean) {
         viewModelScope.launch { repository.setSubscriptionEnabled(id, enabled) }
+    }
+
+    fun addSubscription(url: String, name: String = "", onResult: (Boolean) -> Unit = {}) {
+        viewModelScope.launch {
+            val ok = repository.addCustomSubscription(url, name)
+            onResult(ok)
+        }
+    }
+
+    fun deleteSubscription(id: String) {
+        viewModelScope.launch { repository.deleteCustomSubscription(id) }
     }
 
     fun addRule(rule: String) {

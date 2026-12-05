@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sylirre.adwarden.R
+import io.github.sylirre.adwarden.data.FilterRepository
 import io.github.sylirre.adwarden.data.db.CustomRule
 import io.github.sylirre.adwarden.data.db.FilterSubscription
 import io.github.sylirre.adwarden.ui.components.AdwCard
@@ -49,7 +50,10 @@ fun FiltersScreen(viewModel: FiltersViewModel = hiltViewModel()) {
     val subscriptions by viewModel.subscriptions.collectAsStateWithLifecycle()
     val customRules by viewModel.customRules.collectAsStateWithLifecycle()
     val totalRules by viewModel.totalRules.collectAsStateWithLifecycle()
+    var subUrlDraft by remember { mutableStateOf("") }
+    var subUrlError by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf("") }
+    var ruleUrlWarning by remember { mutableStateOf(false) }
 
     Column(
         Modifier
@@ -90,8 +94,41 @@ fun FiltersScreen(viewModel: FiltersViewModel = hiltViewModel()) {
             }
 
             item { SectionTitle(stringResource(R.string.filters_subscriptions)) }
+            item {
+                AddSubscriptionCard(
+                    urlDraft = subUrlDraft,
+                    isError = subUrlError,
+                    onUrlChange = {
+                        subUrlDraft = it
+                        if (subUrlError) subUrlError = false
+                    },
+                    onAdd = {
+                        val candidate = subUrlDraft.trim()
+                        if (!FilterRepository.isValidSubscriptionUrl(candidate)) {
+                            subUrlError = true
+                        } else {
+                            viewModel.addSubscription(candidate) { ok ->
+                                if (ok) {
+                                    subUrlDraft = ""
+                                    subUrlError = false
+                                } else {
+                                    subUrlError = true
+                                }
+                            }
+                        }
+                    },
+                )
+            }
             items(subscriptions, key = { it.id }) { sub ->
-                SubscriptionCard(sub, onToggle = { viewModel.setEnabled(sub.id, it) })
+                SubscriptionCard(
+                    sub = sub,
+                    onToggle = { viewModel.setEnabled(sub.id, it) },
+                    onDelete = if (!FilterRepository.isBuiltIn(sub.id)) {
+                        { viewModel.deleteSubscription(sub.id) }
+                    } else {
+                        null
+                    },
+                )
             }
 
             item { SectionTitle(stringResource(R.string.filters_custom_rules)) }
@@ -99,10 +136,22 @@ fun FiltersScreen(viewModel: FiltersViewModel = hiltViewModel()) {
                 CustomRulesCard(
                     rules = customRules,
                     draft = draft,
-                    onDraftChange = { draft = it },
+                    isUrlWarning = ruleUrlWarning,
+                    onDraftChange = {
+                        draft = it
+                        if (ruleUrlWarning) ruleUrlWarning = false
+                    },
                     onAdd = {
-                        viewModel.addRule(draft)
-                        draft = ""
+                        val trimmed = draft.trim()
+                        if (trimmed.startsWith("http://", ignoreCase = true) ||
+                            trimmed.startsWith("https://", ignoreCase = true)
+                        ) {
+                            ruleUrlWarning = true
+                        } else if (trimmed.isNotEmpty()) {
+                            viewModel.addRule(trimmed)
+                            draft = ""
+                            ruleUrlWarning = false
+                        }
                     },
                     onDelete = viewModel::deleteRule,
                 )
@@ -113,7 +162,56 @@ fun FiltersScreen(viewModel: FiltersViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun SubscriptionCard(sub: FilterSubscription, onToggle: (Boolean) -> Unit) {
+private fun AddSubscriptionCard(
+    urlDraft: String,
+    isError: Boolean,
+    onUrlChange: (String) -> Unit,
+    onAdd: () -> Unit,
+) {
+    AdwCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 10.dp)) {
+            Text(
+                stringResource(R.string.filters_add_sub_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(end = 8.dp, bottom = 8.dp),
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = urlDraft,
+                    onValueChange = onUrlChange,
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text(stringResource(R.string.filters_add_sub_placeholder)) },
+                    isError = isError,
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                )
+                IconButton(onClick = { if (urlDraft.isNotBlank()) onAdd() }) {
+                    Icon(
+                        Icons.Rounded.Add,
+                        contentDescription = stringResource(R.string.filters_add_sub),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+            if (isError) {
+                Text(
+                    stringResource(R.string.filters_add_sub_invalid),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 6.dp, end = 8.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SubscriptionCard(
+    sub: FilterSubscription,
+    onToggle: (Boolean) -> Unit,
+    onDelete: (() -> Unit)? = null,
+) {
     AdwCard(Modifier.fillMaxWidth()) {
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -127,6 +225,15 @@ private fun SubscriptionCard(sub: FilterSubscription, onToggle: (Boolean) -> Uni
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (onDelete != null) {
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        Icons.Rounded.Close,
+                        contentDescription = stringResource(R.string.filters_delete_sub),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             Switch(checked = sub.enabled, onCheckedChange = onToggle)
         }
     }
@@ -136,14 +243,21 @@ private fun SubscriptionCard(sub: FilterSubscription, onToggle: (Boolean) -> Uni
 private fun CustomRulesCard(
     rules: List<CustomRule>,
     draft: String,
+    isUrlWarning: Boolean,
     onDraftChange: (String) -> Unit,
     onAdd: () -> Unit,
     onDelete: (CustomRule) -> Unit,
 ) {
     AdwCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(bottom = 6.dp)) {
+            Text(
+                stringResource(R.string.filters_custom_rules_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+            )
             Row(
-                Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp),
+                Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 OutlinedTextField(
@@ -151,12 +265,21 @@ private fun CustomRulesCard(
                     onValueChange = onDraftChange,
                     modifier = Modifier.weight(1f),
                     placeholder = { Text(stringResource(R.string.filters_rule_placeholder)) },
+                    isError = isUrlWarning,
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                 )
                 IconButton(onClick = { if (draft.isNotBlank()) onAdd() }) {
                     Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.filters_add_rule), tint = MaterialTheme.colorScheme.primary)
                 }
+            }
+            if (isUrlWarning) {
+                Text(
+                    stringResource(R.string.filters_custom_rule_is_url),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 4.dp),
+                )
             }
             rules.forEachIndexed { i, rule ->
                 if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
