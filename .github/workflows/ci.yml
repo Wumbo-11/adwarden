@@ -37,6 +37,15 @@ jobs:
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
 
+      - name: Check NewApi lint for minSdk 28
+        run: |
+          ./gradlew lintDebug --stacktrace
+          if grep -q 'id="NewApi"' app/build/reports/lint-results-debug.xml; then
+            echo "::error::NewApi lint issues detected for minSdk 28:"
+            grep -n -C 3 'id="NewApi"' app/build/reports/lint-results-debug.xml
+            exit 1
+          fi
+
       - name: Upload test reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

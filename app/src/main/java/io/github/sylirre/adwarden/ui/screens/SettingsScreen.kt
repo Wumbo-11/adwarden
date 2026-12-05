@@ -5,6 +5,7 @@ package io.github.sylirre.adwarden.ui.screens
 
 import android.content.Intent
 import android.net.InetAddresses
+import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -487,7 +488,7 @@ private fun CustomDnsSection(
         // non-blank hostname; DoH: an https URL. Ports must be in range.
         val valid = when (transport) {
             DnsTransport.PLAIN ->
-                (edited.server.isEmpty() || InetAddresses.isNumericAddress(edited.server)) &&
+                (edited.server.isEmpty() || isNumericIpAddress(edited.server)) &&
                     edited.port in 1..65535
             DnsTransport.DOT -> edited.dotHost.isNotEmpty() && edited.dotPort in 1..65535
             DnsTransport.DOH ->
@@ -799,5 +800,24 @@ private fun InfoRow(
             Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Medium)
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+}
+
+private fun isNumericIpAddress(host: String): Boolean {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        return InetAddresses.isNumericAddress(host)
+    }
+    if (isValidIpv4(host)) return true
+    if (!host.contains(':')) return false
+    val doubleColonCount = host.split("::").size - 1
+    if (doubleColonCount > 1) return false
+    return host.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' || it == ':' || it == '.' }
+}
+
+private fun isValidIpv4(host: String): Boolean {
+    val parts = host.split('.')
+    if (parts.size != 4) return false
+    return parts.all { part ->
+        part.isNotEmpty() && part.all(Char::isDigit) && (part.toIntOrNull() in 0..255)
     }
 }

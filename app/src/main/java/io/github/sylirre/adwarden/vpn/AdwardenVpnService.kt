@@ -228,9 +228,13 @@ class AdwardenVpnService : VpnService() {
         }
         underlyingCallback = callback
         try {
-            cm.registerBestMatchingNetworkCallback(request, callback, mainHandler)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                cm.registerBestMatchingNetworkCallback(request, callback, mainHandler)
+            } else {
+                cm.registerNetworkCallback(request, callback, mainHandler)
+            }
         } catch (e: Exception) {
-            Log.e(TAG, "registerBestMatchingNetworkCallback failed", e)
+            Log.e(TAG, "registerUnderlyingNetworkTracking failed", e)
             underlyingCallback = null
         }
     }
