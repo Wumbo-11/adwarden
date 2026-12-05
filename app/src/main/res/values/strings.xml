@@ -7,6 +7,7 @@
     <string name="vpn_channel_desc">Shows whether Adwarden is actively filtering and inspecting traffic.</string>
     <string name="vpn_notification_title">Adwarden is active</string>
     <string name="vpn_notification_text">Filtering and forwarding on-device traffic</string>
+    <string name="filter_sync_notification_title">Updating filter lists</string>
 
     <!-- Quick Settings tile (P3-5) -->
     <string name="tile_label">Adwarden</string>

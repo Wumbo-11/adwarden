@@ -5,9 +5,13 @@ package io.github.sylirre.adwarden.work
 
 import android.content.Context
 import android.util.Log
+import androidx.core.app.NotificationCompat
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
+import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
+import io.github.sylirre.adwarden.AdwardenApp
+import io.github.sylirre.adwarden.R
 import io.github.sylirre.adwarden.data.FilterRepository
 import io.github.sylirre.adwarden.data.db.FilterSubscription
 import io.github.sylirre.adwarden.data.db.ScriptletPack
@@ -29,6 +33,21 @@ class FilterSyncWorker @AssistedInject constructor(
     private val repository: FilterRepository,
     private val client: OkHttpClient,
 ) : CoroutineWorker(context, params) {
+
+    /**
+     * Required by WorkManager for expedited work on Android < 12 (API < 31),
+     * where WorkManager falls back to a foreground service to run the job.
+     */
+    override suspend fun getForegroundInfo(): ForegroundInfo {
+        val notification = NotificationCompat.Builder(applicationContext, AdwardenApp.CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(applicationContext.getString(R.string.filter_sync_notification_title))
+            .setOngoing(true)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
+        return ForegroundInfo(SYNC_NOTIF_ID, notification)
+    }
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         repository.ensureSeeded()
@@ -114,5 +133,6 @@ class FilterSyncWorker @AssistedInject constructor(
 
     private companion object {
         const val TAG = "Adwarden"
+        const val SYNC_NOTIF_ID = 1002
     }
 }
