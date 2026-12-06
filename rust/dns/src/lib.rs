@@ -214,6 +214,23 @@ pub fn synthesize_sinkhole(query: &[u8], q: &Question) -> Vec<u8> {
     build_response(query, q, 0, &ans, 1)
 }
 
+/// Synthesize a fixed IPv4 `A` answer (used for Zen's local asset endpoint
+/// `local.irbis.sh` so browsers route it through the VPN tunnel). Returns
+/// `NOERROR` with no answer for non-A qtypes so clients connect over IPv4.
+pub fn synthesize_ipv4(query: &[u8], q: &Question, ip: [u8; 4]) -> Vec<u8> {
+    if q.qtype != TYPE_A {
+        return build_response(query, q, 0, &[], 0);
+    }
+    let mut ans = Vec::with_capacity(16);
+    ans.extend_from_slice(&[0xC0, 0x0C]);
+    ans.extend_from_slice(&TYPE_A.to_be_bytes());
+    ans.extend_from_slice(&CLASS_IN.to_be_bytes());
+    ans.extend_from_slice(&300u32.to_be_bytes());
+    ans.extend_from_slice(&4u16.to_be_bytes());
+    ans.extend_from_slice(&ip);
+    build_response(query, q, 0, &ans, 1)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

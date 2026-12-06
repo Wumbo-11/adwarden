@@ -1075,6 +1075,13 @@ impl Forwarder {
         let Some(query) = adwarden_dns::parse_query(&dgram.payload) else {
             return DnsOutcome::Forward(None);
         };
+        if query.name.eq_ignore_ascii_case("local.irbis.sh") {
+            let response = adwarden_dns::synthesize_ipv4(&dgram.payload, &query, [198, 18, 0, 1]);
+            if let Some(packet) = udp::build_reply(dgram.dst, dgram.src, &response) {
+                self.outbox.push(packet);
+            }
+            return DnsOutcome::Sinkholed;
+        }
         let blocked = self
             .engine
             .as_ref()

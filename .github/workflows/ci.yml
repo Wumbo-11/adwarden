@@ -108,8 +108,11 @@ jobs:
         run: |
           mkdir -p _zen/cmd/combus-zen app/src/main/jniLibs/arm64-v8a app/src/main/jniLibs/armeabi-v7a
           cp zen-proxy/main.go _zen/cmd/combus-zen/main.go
+          cp zen-proxy/sni.go _zen/internal/proxy/sni.go
+          python3 zen-proxy/patch_proxy.py _zen/internal/proxy/proxy.go
           (
             cd _zen
+            go test ./internal/proxy -run TestNonExistentOrCompileCheck
             GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o ../app/src/main/jniLibs/arm64-v8a/libcombus_zen.so ./cmd/combus-zen
             GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -ldflags="-s -w" -o ../app/src/main/jniLibs/armeabi-v7a/libcombus_zen.so ./cmd/combus-zen
           )
