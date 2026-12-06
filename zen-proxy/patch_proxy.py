@@ -90,7 +90,11 @@ new = """\thost, port, err := net.SplitHostPort(connReq.Host)
 \t)
 
 \tif !isLocal && net.ParseIP(host) != nil {
-\t\t// L3 VPN sends CONNECT <ip>:<port>. Respond 200 OK, peek TLS ClientHello SNI,
+\t\tif port != "443" {
+\t\t\ttunnel(clientConn, connReq, p.dial)
+\t\t\treturn
+\t\t}
+\t\t// L3 VPN sends CONNECT <ip>:443. Respond 200 OK, peek TLS ClientHello SNI,
 \t\t// and either MITM under the SNI hostname or transparently relay raw bytes.
 \t\tif _, err := clientConn.Write([]byte("HTTP/1.1 200 OK\\r\\n\\r\\n")); err != nil {
 \t\t\tlog.Printf("writing 200 OK to client(%s): %v", redacted.Redacted(connReq.Host), err)

@@ -85,6 +85,7 @@ class ZenProxyManager @Inject constructor(
             put("XDG_CONFIG_HOME", homeDir.absolutePath)
             put("XDG_CACHE_HOME", cacheDir.absolutePath)
             put("TMPDIR", cacheDir.absolutePath)
+            put("SSL_CERT_DIR", "/system/etc/security/cacerts")
         }
 
         val proc = try {
